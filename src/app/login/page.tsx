@@ -24,7 +24,7 @@ export default function LoginPage() {
           </Suspense>
         </div>
 
-        <p className="text-2xs text-muted-foreground/70">© Crowd Management System</p>
+        <p className="text-2xs text-muted-foreground">© Crowd Management System</p>
       </section>
 
       {/* Right: product visual */}

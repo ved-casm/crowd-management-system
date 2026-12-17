@@ -45,7 +45,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-0.5 p-2">
-        {!collapsed && <div className="px-2 pt-1 pb-1.5 text-2xs font-medium uppercase tracking-wider text-muted-foreground/70">Analytics</div>}
+        {!collapsed && <div className="px-2 pt-1 pb-1.5 text-2xs font-medium uppercase tracking-wider text-muted-foreground">Analytics</div>}
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
           const link = (

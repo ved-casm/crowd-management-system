@@ -6,8 +6,13 @@ import { Activity, CalendarDays, Clock, RefreshCw, Users } from "lucide-react";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { KpiCard } from "@/components/dashboard/kpi-card";
-import { OccupancyChart } from "@/components/dashboard/occupancy-chart";
-import { DemographicsChart, DemographicsDonut, Legend } from "@/components/dashboard/demographics";
+import dynamic from "next/dynamic";
+import { Legend } from "@/components/dashboard/legend";
+
+const chartFallback = () => <Skeleton className="h-full w-full" />;
+const OccupancyChart = dynamic(() => import("@/components/dashboard/occupancy-chart").then((m) => m.OccupancyChart), { ssr: false, loading: chartFallback });
+const DemographicsChart = dynamic(() => import("@/components/dashboard/demographics").then((m) => m.DemographicsChart), { ssr: false, loading: chartFallback });
+const DemographicsDonut = dynamic(() => import("@/components/dashboard/demographics").then((m) => m.DemographicsDonut), { ssr: false, loading: chartFallback });
 import { EmptyState, ErrorState } from "@/components/dashboard/states";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";

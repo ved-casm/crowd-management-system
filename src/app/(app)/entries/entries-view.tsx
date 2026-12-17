@@ -165,7 +165,7 @@ export function EntriesView() {
                           </div>
                           <div className="min-w-0">
                             <div className="truncate font-medium">{r.personName ?? "Unknown"}</div>
-                            <div className="font-mono text-[10px] text-muted-foreground/70">{r.personId}</div>
+                            <div className="font-mono text-[10px] text-muted-foreground">{r.personId}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -196,7 +196,7 @@ export function EntriesView() {
           <div className="flex items-center gap-2 text-2xs text-muted-foreground">
             Rows
             <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
-              <SelectTrigger className="h-6 w-16 text-2xs">
+              <SelectTrigger className="h-6 w-16 text-2xs" aria-label="Rows per page">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

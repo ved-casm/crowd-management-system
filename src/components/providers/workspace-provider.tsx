@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { io, type Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { toast } from "sonner";
 import { api, getSession, type Session } from "@/lib/api";
 import { SOCKET_URL } from "@/lib/config";
@@ -85,78 +85,94 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     zoneCounts.current.clear();
     const zoneNames = new Map((site.zones ?? []).map((z) => [z.zoneId, z.name]));
 
-    const socket: Socket = io(SOCKET_URL, {
-      auth: { token: session.token },
-      extraHeaders: { Authorization: `Bearer ${session.token}` },
-      transports: ["polling", "websocket"],
-      reconnectionDelayMax: 10_000,
-    });
+    let socket: Socket | null = null;
+    let cancelled = false;
+    const token = session.token;
 
-    socket.on("connect", () => {
-      setConn("live");
-      socket.emit("join", { siteId: currentSite });
-      socket.emit("subscribe", { siteId: currentSite });
-    });
-    socket.on("disconnect", () => setConn("offline"));
-    socket.on("connect_error", () => setConn("offline"));
+    const connect = async () => {
+      const { io } = await import("socket.io-client");
+      if (cancelled) return;
+      const sock = io(SOCKET_URL, {
+        auth: { token },
+        extraHeaders: { Authorization: `Bearer ${token}` },
+        transports: ["polling", "websocket"],
+        reconnectionDelayMax: 10_000,
+      });
+      socket = sock;
+      sock.on("connect", () => {
+        setConn("live");
+        sock.emit("join", { siteId: currentSite });
+        sock.emit("subscribe", { siteId: currentSite });
+      });
+      sock.on("disconnect", () => setConn("offline"));
+      sock.on("connect_error", () => setConn("offline"));
 
-    const forOtherSite = (o: Obj) => {
-      const sid = str(o, "siteId", "site");
-      return !!sid && sid !== currentSite;
-    };
-
-    const onOccupancy = (payload: unknown) => {
-      const o = unwrap(payload);
-      if (forOtherSite(o)) return;
-      const siteTotal = numIn(o, "siteOccupancy", "totalOccupancy", "siteCount", "total");
-      const value = numIn(o, "occupancy", "liveOccupancy", "count", "current", "currentOccupancy", "value", "people");
-      const zone = str(o, "zoneId", "floorId", "zone");
-      let next: number | undefined;
-      if (siteTotal !== undefined) next = siteTotal;
-      else if (zone && value !== undefined) {
-        zoneCounts.current.set(zone, value);
-        next = [...zoneCounts.current.values()].reduce((a, b) => a + b, 0);
-      } else next = value;
-      if (next !== undefined) setLive({ site: currentSite, occ: next, at: Date.now() });
-    };
-
-    const onAlert = (payload: unknown) => {
-      const o = unwrap(payload);
-      if (forOtherSite(o)) return;
-      const zoneId = str(o, "zoneId", "zone");
-      const ev: AlertEvent = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        receivedAt: Date.now(),
-        action: (str(o, "actionType", "action", "type", "event") ?? "entry").toLowerCase(),
-        zoneId,
-        zoneName: str(o, "zoneName") ?? (zoneId ? zoneNames.get(zoneId) : undefined) ?? zoneId,
-        siteId: str(o, "siteId"),
-        severity: (str(o, "severity", "level", "securityLevel") ?? "low").toLowerCase(),
-        personName: str(o, "personName", "name"),
-        raw: o,
+      const forOtherSite = (o: Obj) => {
+        const sid = str(o, "siteId", "site");
+        return !!sid && sid !== currentSite;
       };
-      setFeed((prev) =>
-        prev.site === currentSite
-          ? { site: currentSite, alerts: [ev, ...prev.alerts].slice(0, 60), unread: prev.unread + 1 }
-          : { site: currentSite, alerts: [ev], unread: 1 }
-      );
-      if (ev.severity === "high" && Date.now() - lastToast.current > 5000) {
-        lastToast.current = Date.now();
-        toast.warning(`High-severity ${ev.action} · ${ev.zoneName ?? "zone"}`, {
-          description: ev.personName ? `${ev.personName} — ${new Date().toLocaleTimeString()}` : new Date().toLocaleTimeString(),
-        });
-      }
-    };
 
-    socket.onAny((event: string, payload: unknown) => {
-      const e = event.toLowerCase();
-      if (ALERT_EVENTS.includes(event) || e.includes("alert")) onAlert(payload);
-      else if (OCC_EVENTS.includes(event) || e.includes("occupancy")) onOccupancy(payload);
-    });
+      const onOccupancy = (payload: unknown) => {
+        const o = unwrap(payload);
+        if (forOtherSite(o)) return;
+        const siteTotal = numIn(o, "siteOccupancy", "totalOccupancy", "siteCount", "total");
+        const value = numIn(o, "occupancy", "liveOccupancy", "count", "current", "currentOccupancy", "value", "people");
+        const zone = str(o, "zoneId", "floorId", "zone");
+        let next: number | undefined;
+        if (siteTotal !== undefined) next = siteTotal;
+        else if (zone && value !== undefined) {
+          zoneCounts.current.set(zone, value);
+          next = [...zoneCounts.current.values()].reduce((a, b) => a + b, 0);
+        } else next = value;
+        if (next !== undefined) setLive({ site: currentSite, occ: next, at: Date.now() });
+      };
+
+      const onAlert = (payload: unknown) => {
+        const o = unwrap(payload);
+        if (forOtherSite(o)) return;
+        const zoneId = str(o, "zoneId", "zone");
+        const ev: AlertEvent = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          receivedAt: Date.now(),
+          action: (str(o, "actionType", "action", "type", "event") ?? "entry").toLowerCase(),
+          zoneId,
+          zoneName: str(o, "zoneName") ?? (zoneId ? zoneNames.get(zoneId) : undefined) ?? zoneId,
+          siteId: str(o, "siteId"),
+          severity: (str(o, "severity", "level", "securityLevel") ?? "low").toLowerCase(),
+          personName: str(o, "personName", "name"),
+          raw: o,
+        };
+        setFeed((prev) =>
+          prev.site === currentSite
+            ? { site: currentSite, alerts: [ev, ...prev.alerts].slice(0, 60), unread: prev.unread + 1 }
+            : { site: currentSite, alerts: [ev], unread: 1 }
+        );
+        if (ev.severity === "high" && Date.now() - lastToast.current > 5000) {
+          lastToast.current = Date.now();
+          toast.warning(`High-severity ${ev.action} · ${ev.zoneName ?? "zone"}`, {
+            description: ev.personName ? `${ev.personName} — ${new Date().toLocaleTimeString()}` : new Date().toLocaleTimeString(),
+          });
+        }
+      };
+
+      sock.onAny((event: string, payload: unknown) => {
+        const e = event.toLowerCase();
+        if (ALERT_EVENTS.includes(event) || e.includes("alert")) onAlert(payload);
+        else if (OCC_EVENTS.includes(event) || e.includes("occupancy")) onOccupancy(payload);
+      });
+
+    };
+    // defer until the browser is idle so realtime never competes with first paint
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const idle = w.requestIdleCallback ? w.requestIdleCallback(() => void connect()) : window.setTimeout(() => void connect(), 300);
 
     return () => {
-      socket.removeAllListeners();
-      socket.disconnect();
+      cancelled = true;
+      const wc = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (wc.cancelIdleCallback) wc.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+      socket?.removeAllListeners();
+      socket?.disconnect();
     };
   }, [session?.token, site]);
 

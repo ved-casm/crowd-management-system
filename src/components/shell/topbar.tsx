@@ -131,7 +131,7 @@ function AlertsBell() {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <Badge variant={SEV[a.severity] ?? "outline"} className="capitalize">{a.severity}</Badge>
-                  <span className="text-[10px] text-muted-foreground/70">{relTime(a.receivedAt)}</span>
+                  <span className="text-[10px] text-muted-foreground">{relTime(a.receivedAt)}</span>
                 </div>
               </div>
             ))

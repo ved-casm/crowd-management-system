@@ -1,9 +1,11 @@
+import { AppProviders } from "@/components/providers/app-providers";
 import { WorkspaceProvider } from "@/components/providers/workspace-provider";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <AppProviders>
     <WorkspaceProvider>
       <div className="flex h-full min-h-screen">
         <Sidebar />
@@ -15,5 +17,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     </WorkspaceProvider>
+    </AppProviders>
   );
 }

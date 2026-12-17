@@ -49,7 +49,7 @@ export function KpiCard({
           <div className="mt-2.5 font-mono text-[26px] leading-none font-medium tracking-tight tabular animate-fade-in">{value}</div>
           <div className="mt-2.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
             {change === null ? (
-              <span className="text-muted-foreground/70">No comparison data</span>
+              <span className="text-muted-foreground">No comparison data</span>
             ) : (
               <>
                 <span
@@ -67,7 +67,7 @@ export function KpiCard({
               </>
             )}
           </div>
-          {footnote && <div className="mt-1 text-[10.5px] text-muted-foreground/60">{footnote}</div>}
+          {footnote && <div className="mt-1 text-[10.5px] text-muted-foreground">{footnote}</div>}
         </>
       )}
     </Card>
