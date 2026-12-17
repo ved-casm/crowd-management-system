@@ -27,6 +27,13 @@ cp .env.example .env.local   # Windows: copy .env.example .env.local
 npm run dev                  # http://localhost:3000
 ```
 
+## Tests
+```bash
+npm test               # Jest + React Testing Library
+npm run test:coverage
+```
+The tests cover the login form (masking and toggle, validation, inline server errors, redirects, open-redirect guard), the route guard, pagination, KPI cards, the timezone-aware date windows and the API response normalizers.
+
 ## Deploy (Vercel)
 Import the repo into Vercel, add the variables from `.env.example`, and deploy. Netlify and Render work the same way. The app needs a Node runtime because of the route handlers, so it can't be hosted on GitHub Pages.
 
