@@ -1,5 +1,7 @@
 # Crowd Management System
 
+**Live demo:** https://crowd-management-system-beta.vercel.app
+
 Frontend for the Kloudspot UI Engineer task — live occupancy, footfall, dwell time, demographics and visitor entry/exit records.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui-style components (Radix) · Recharts · TanStack Query · Socket.IO client
