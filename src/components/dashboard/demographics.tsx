@@ -29,7 +29,7 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xs text-muted-foreground">Total crowd</span>
-          <span className="font-mono text-lg font-medium tabular">{total.toLocaleString()}</span>
+          <span className="font-mono text-lg font-medium tabular">100%</span>
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -40,7 +40,7 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
               {d.name}s
             </div>
             <div className="mt-0.5 font-mono text-[13px] font-medium tabular">
-              {pct(d.value)}% <span className="text-2xs font-normal text-muted-foreground">· {d.value.toLocaleString()}</span>
+              {pct(d.value)}%
             </div>
           </div>
         ))}
