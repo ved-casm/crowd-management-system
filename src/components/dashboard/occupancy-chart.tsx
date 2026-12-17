@@ -47,8 +47,8 @@ export function OccupancyChart({ data, tz, multiDay, showLive }: { data: Occupan
           fill="url(#occFill)"
           dot={false}
           activeDot={{ r: 3.5, strokeWidth: 0, fill: "var(--chart-1)" }}
-          isAnimationActive
-          animationDuration={600}
+          isAnimationActive={false}
+          
         />
         {showLive && lastT && (
           <ReferenceLine

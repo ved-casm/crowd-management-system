@@ -20,7 +20,7 @@ export function DemographicsDonut({ male, female }: { male: number; female: numb
       <div className="relative min-h-0 flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={data} dataKey="value" innerRadius="68%" outerRadius="92%" paddingAngle={2} cornerRadius={4} stroke="none" startAngle={90} endAngle={-270}>
+            <Pie data={data} dataKey="value" innerRadius="68%" outerRadius="92%" paddingAngle={2} cornerRadius={4} stroke="none" startAngle={90} endAngle={-270} isAnimationActive={false}>
               {data.map((d) => (
                 <Cell key={d.name} fill={d.color} />
               ))}
@@ -85,8 +85,8 @@ export function DemographicsChart({ data, tz, multiDay }: { data: DemoPoint[]; t
           label={{ value: "Count", angle: -90, position: "insideLeft", offset: 0, dx: -6, fill: "var(--muted-foreground)", fontSize: 10.5 }}
         />
         <Tooltip content={<ChartTooltip tz={tz} />} cursor={{ stroke: "rgba(255,255,255,.15)", strokeDasharray: "3 3" }} />
-        <Area type="monotone" dataKey="male" name="Male" stroke={MALE} strokeWidth={1.75} fill="url(#mFill)" dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} />
-        <Area type="monotone" dataKey="female" name="Female" stroke={FEMALE} strokeWidth={1.75} fill="url(#fFill)" dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} />
+        <Area type="monotone" dataKey="male" name="Male" stroke={MALE} strokeWidth={1.75} fill="url(#mFill)" dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} isAnimationActive={false} />
+        <Area type="monotone" dataKey="female" name="Female" stroke={FEMALE} strokeWidth={1.75} fill="url(#fFill)" dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} isAnimationActive={false} />
       </AreaChart>
     </ResponsiveContainer>
   );
